@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Group | Auditoría Ejecutiva</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="eval-page">
+
+    <!-- Minimal Header -->
+    <header style="position: relative; background: transparent; border: none; padding-top: 20px;">
+        <div class="container nav-container" style="justify-content: center;">
+            <div class="logo">
+                <i class="fa-solid fa-mug-hot" style="color: var(--color-primary);"></i> Coffee<span
+                    style="color: var(--color-primary);">Group</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="eval-header">
+        <h1>Auditoría de Aptitud Técnica</h1>
+        <p>Esta es una evaluación de viabilidad, no un proceso de compra. Evaluaremos su infraestructura y modelos
+            operativos operativos para determinar la elegibilidad de su caso.</p>
+    </div>
+
+    <div class="eval-container">
+        <div class="eval-form-box">
+
+            <!-- Progress Tracker -->
+            <div class="wizard-progress" id="wizardProgress">
+                <div class="progress-bar-fill" id="progressBarFill"></div>
+                <!-- Los pasos se inyectarán vía JS dependiendo del Plan -->
+            </div>
+
+            <form id="evaluationForm" onsubmit="event.preventDefault(); submitForm();">
+
+                <!-- PASO 1: PERFIL CORPORATIVO (Común) -->
+                <div class="wizard-step-content" id="step_profile">
+                    <h3>Perfil Corporativo</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="name">Nombre Completo del Responsable</label>
+                            <input type="text" id="name" class="form-input" required
+                                placeholder="Ej: Ing. Martín Rodríguez">
+                        </div>
+                        <div class="form-group">
+                            <label for="company">Nombre de la Empresa</label>
+                            <input type="text" id="company" class="form-input" required
+                                placeholder="Ej: Clínica Los Alpes">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">Email Corporativo</label>
+                            <input type="email" id="email" class="form-input" required
+                                placeholder="contacto@empresa.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Teléfono / WhatsApp de Contacto</label>
+                            <input type="tel" id="phone" class="form-input" required placeholder="+54 9 11...">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECCIÓN BOT: PASO 2 - OPERATIVA (Solo Bot/Fullstack) -->
+                <div class="wizard-step-content" id="step_bot_ops">
+                    <h3>Cerebro del Negocio (Brain Dump)</h3>
+                    <div
+                        style="background-color: rgba(255, 68, 68, 0.1); border-left: 4px solid #ff4444; padding: 15px; margin-bottom: 25px; border-radius: 0 8px 8px 0;">
+                        <p style="color: var(--color-light); font-size: 0.95rem; margin: 0;">
+                            <i class="fa-solid fa-brain" style="color: #ff4444; margin-right: 8px;"></i>
+                            <strong>Atención: La estructura de su servicio está vacía.</strong> Para que nuestro equipo
+                            logre una integración desquiciadamente perfecta, necesitamos su compromiso absoluto. Cuanto
+                            más exhaustivo, obsesivo y enfermizamente detallado sea usted en el siguiente recuadro, más
+                            impecable será la resolución final.
+                        </p>
+                    </div>
+                    <div class="form-group">
+                        <label for="bot_brain_dump">Vuelque absolutamente todo su conocimiento aquí:</label>
+                        <p style="font-size: 0.85rem; color: var(--color-gray); margin-top: -5px; margin-bottom: 10px;">
+                            (Pegue aquí sus servicios, precios exactos, historia, cómo suelen vender, restricciones
+                            absolutas, formas de pago, garantías, etc. Nuestro equipo de ingenieros tomará nota y
+                            estructurará cada regla operativa).
+                        </p>
+                        <textarea id="bot_brain_dump" class="form-input" rows="10"
+                            placeholder="Ej: Somos Clínica Dental Sonrisas. Los implantes de titanio valen $550.000 ARS y las limpiezas $25.000 ARS. No trabajamos con PAMI. Nuestro mayor diferencial es que usamos anestesia sin dolor. NUNCA damos reembolsos si el paciente falta. Nos gusta tratar a la gente de 'Usted' pero con mucha calidez..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>¿Qué nivel de volumen de consultas repetitivas manejan diariamente?</label>
+                        <div class="selection-grid">
+                            <label class="selection-card">
+                                <input type="radio" name="bot_volume" value="bajo">
+                                <i class="fa-solid fa-battery-quarter"></i>
+                                <span>1-30</span>
+                            </label>
+                            <label class="selection-card">
+                                <input type="radio" name="bot_volume" value="medio">
+                                <i class="fa-solid fa-battery-half"></i>
+                                <span>30-100</span>
+                            </label>
+                            <label class="selection-card">
+                                <input type="radio" name="bot_volume" value="alto">
+                                <i class="fa-solid fa-battery-full"></i>
+                                <span>+100 (Masivo)</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="bot_calendar">¿El negocio gestiona citas o turnos? ¿Usan Google Calendar?</label>
+                        <textarea id="bot_calendar" class="form-input" rows="2"
+                            placeholder="Ej: Sí, usamos Google Calendar con 3 profesionales. / No, no agendamos."></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="bot_cancel">¿Permiten cancelaciones? (Anticipación min)</label>
+                            <input type="text" id="bot_cancel" class="form-input"
+                                placeholder="Ej: Sí, hasta 24hs antes.">
+                        </div>
+                        <div class="form-group">
+                            <label for="bot_datos">Datos requeridos para confirmar cita</label>
+                            <input type="text" id="bot_datos" class="form-input"
+                                placeholder="Ej: DNI, Nombre y Teléfono.">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECCIÓN BOT: PASO 3 - CONOCIMIENTO Y PERSONALIDAD (Solo Bot/Fullstack) -->
+                <div class="wizard-step-content" id="step_bot_brain">
+                    <h3>Atención al Cliente y Derivaciones</h3>
+                    <div class="form-group">
+                        <label for="bot_faq">Dudas y Objeciones Frecuentes de sus Clientes:</label>
+                        <p style="font-size: 0.85rem; color: var(--color-gray); margin-top: -5px; margin-bottom: 10px;">
+                            (Describa libremente todas las objeciones, dudas y preguntas que su equipo responde a
+                            diario. No hay límite. El sistema absorberá este conocimiento para brindar resoluciones
+                            instantáneas).
+                        </p>
+                        <textarea id="bot_faq" class="form-input" rows="4" placeholder="1. ¿Atienden obra social?
+2. ¿Dónde están ubicados?
+3. ¿Cuál es el precio de la consulta?
+4. El cliente suele decir que el servicio B es caro, ¿cómo lo rebatimos?"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Tono de comunicación esperado para su Plataforma:</label>
+                        <div class="selection-grid">
+                            <label class="selection-card">
+                                <input type="radio" name="bot_tone" value="formal">
+                                <i class="fa-solid fa-user-tie"></i>
+                                <span>Ultra Formal (Trato de Usted)</span>
+                            </label>
+                            <label class="selection-card">
+                                <input type="radio" name="bot_tone" value="profesional">
+                                <i class="fa-solid fa-user-doctor"></i>
+                                <span>Profesional Cercano</span>
+                            </label>
+                            <label class="selection-card">
+                                <input type="radio" name="bot_tone" value="amigable">
+                                <i class="fa-solid fa-face-smile"></i>
+                                <span>Joven y Casual (Uso de emojis)</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="bot_escalation">¿En qué situaciones críticas el sistema SIEMPRE debe alertar a un
+                            ejecutivo humano de su equipo?</label>
+                        <input type="text" id="bot_escalation" class="form-input"
+                            placeholder="Ej: Quejas severas, reembolsos o urgencias médicas.">
+                    </div>
+                    <div class="form-group">
+                        <label for="bot_vapi_transfer">Protocolo de Derivación Ejecutiva (Llamadas Telefónicas): ¿A qué
+                            número externo derivaremos las comunicaciones urgentes y cuál es el mensaje de espera
+                            estandarizado?</label>
+                        <textarea id="bot_vapi_transfer" class="form-input" rows="2"
+                            placeholder="Ej: Derivar al +54 9 11 1234. Mensaje: 'Un momento por favor, lo comunico con gerencia.'"></textarea>
+                    </div>
+                </div>
+
+                <!-- SECCIÓN WEB: PASO 2 - INFRA Y ARQUITECTURA (Solo Web/Fullstack) -->
+                <div class="wizard-step-content" id="step_web_infra">
+                    <h3>Infraestructura Web y Arquitectura</h3>
+                    <div class="form-group">
+                        <label for="web_current">¿Tienen un sitio actual o dominio comprado? (Si sí, indicar
+                            URL)</label>
+                        <input type="text" id="web_current" class="form-input"
+                            placeholder="www.midominio.com / En WordPress / No tenemos.">
+                    </div>
+                    <div class="form-group">
+                        <label>¿Cuál es el objetivo primario de la plataforma?</label>
+                        <div class="selection-grid">
+                            <label class="selection-card">
+                                <input type="radio" name="web_goal" value="lead_gen">
+                                <i class="fa-solid fa-magnet"></i>
+                                <span>Captura de Leads (B2B)</span>
+                            </label>
+                            <label class="selection-card">
+                                <input type="radio" name="web_goal" value="ecommerce">
+                                <i class="fa-solid fa-cart-shopping"></i>
+                                <span>Transaccional (Pagos)</span>
+                            </label>
+                            <label class="selection-card">
+                                <input type="radio" name="web_goal" value="institucional">
+                                <i class="fa-solid fa-building-columns"></i>
+                                <span>Autoridad Institucional</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="web_integrations">¿Necesita integración con algún CRM, Pasarela de pago o ERP
+                            existente?</label>
+                        <textarea id="web_integrations" class="form-input" rows="2"
+                            placeholder="Ej: MercadoPago, TiendaNube, Tango Gestión, CRM Propio..."></textarea>
+                    </div>
+                </div>
+
+                <!-- PASO FINAL: AGENDAMIENTO (Común) -->
+                <div class="wizard-step-content" id="step_scheduling">
+                    <h3>Coordinación Ejecutiva</h3>
+                    <div
+                        style="background-color: rgba(212, 175, 55, 0.1); border-left: 4px solid var(--color-primary); padding: 15px; margin-bottom: 25px; border-radius: 0 8px 8px 0;">
+                        <p style="color: var(--color-light); font-size: 0.95rem; margin: 0;">
+                            <i class="fa-solid fa-clock" style="color: var(--color-primary); margin-right: 8px;"></i>
+                            <strong>Sesión Corta (15 minutos).</strong> La llamada está enfocada exclusivamente en
+                            despejar las dudas técnicas sobre sus respuestas y recibir la confirmación de viabilidad
+                            <strong>cara a cara</strong> por parte del Director.
+                        </p>
+                    </div>
+
+                    <p style="color: var(--color-gray); font-size: 0.9rem; margin-bottom: 15px;">Para minimizar
+                        dependencias de agenda, por favor sugiera <strong>tres opciones</strong> de día y horario. Le
+                        confirmaremos el slot exacto posteriormente.</p>
+
+                    <div class="schedule-grid">
+                        <div class="form-group">
+                            <label for="date_1">Opción 1</label>
+                            <input type="datetime-local" id="date_1" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="date_2">Opción 2</label>
+                            <input type="datetime-local" id="date_2" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="date_3">Opción 3</label>
+                            <input type="datetime-local" id="date_3" class="form-input" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 25px;">
+                        <label for="client_vision">Visión Libre / Requerimientos Adicionales (Opcional):</label>
+                        <textarea id="client_vision" class="form-input" rows="4"
+                            placeholder="Cualquier comportamiento particular (Ej: 'Quiero que el bot salude diciendo Hakuna Matata' o 'Quiero una sección en mi web que hable de mi perro')."></textarea>
+                    </div>
+                </div>
+
+                <!-- BOTONES DE NAVEGACIÓN -->
+                <div class="wizard-buttons">
+                    <button type="button" class="btn-prev" id="btnPrev" style="display: none;"
+                        onclick="navigateWizard(-1)">Volver</button>
+                    <button type="button" class="btn-next" id="btnNext" onclick="navigateWizard(1)">Siguiente <i
+                            class="fa-solid fa-arrow-right" style="margin-left: 5px;"></i></button>
+                    <button type="submit" class="btn-primary" id="btnSubmit" style="display: none; width: auto;">
+                        <i class="fa-solid fa-lock" style="margin-right: 8px;"></i> Procesar Aplicación
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript del Wizard (Orquestador Dinámico) -->
+    <script>
+        // Lógica de Selección de Tarjetas
+        document.querySelectorAll('.selection-card').forEach(card => {
+            card.addEventListener('click', function () {
+                // Encontrar a qué grupo de radios pertenece este
+                const radio = this.querySelector('input[type="radio"]');
+                const groupName = radio.name;
+
+                // Des-seleccionar todas las tarjetas del mismo grupo
+                document.querySelectorAll(`input[name="${groupName}"]`).forEach(input => {
+                    input.closest('.selection-card').classList.remove('selected');
+                });
+
+                // Seleccionar esta
+                this.classList.add('selected');
+                radio.checked = true;
+            });
+        });
+
+        // Lógica del Wizard
+        let currentStep = 0;
+        let flowSteps = [];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const plan = urlParams.get('plan') || 'bot'; // Por defecto Bot si no hay param
+
+            // Definir el flujo (array de IDs de divisiones)
+            if (plan === 'bot') {
+                flowSteps = ['step_profile', 'step_bot_ops', 'step_bot_brain', 'step_scheduling'];
+            } else if (plan === 'web') {
+                flowSteps = ['step_profile', 'step_web_infra', 'step_scheduling'];
+            } else if (plan === 'fullstack') {
+                flowSteps = ['step_profile', 'step_bot_ops', 'step_bot_brain', 'step_web_infra', 'step_scheduling'];
+            } else {
+                flowSteps = ['step_profile', 'step_bot_ops', 'step_bot_brain', 'step_scheduling'];
+            }
+
+            // Construir los circulitos de barra de progreso visual
+            const progressContainer = document.getElementById('wizardProgress');
+            for (let i = 0; i < flowSteps.length; i++) {
+                const stepNode = document.createElement('div');
+                stepNode.className = 'progress-step' + (i === 0 ? ' active' : '');
+                stepNode.innerText = i + 1;
+                stepNode.id = 'indicator_' + i;
+                progressContainer.appendChild(stepNode);
+            }
+
+            showCurrentStep();
+        });
+
+        function navigateWizard(direction) {
+            // Animación y validación básica
+            const currentDiv = document.getElementById(flowSteps[currentStep]);
+
+            // Si avanza, asegurar que pase validación del form
+            if (direction === 1) {
+                const inputs = currentDiv.querySelectorAll('input[required], select[required], textarea[required]');
+                let valid = true;
+                inputs.forEach(input => {
+                    if (!input.checkValidity()) {
+                        input.reportValidity();
+                        valid = false;
+                    }
+                });
+                if (!valid) return;
+            }
+
+            // Ocultar actual
+            currentDiv.classList.remove('active');
+
+            // Avanzar/Retroceder índice
+            currentStep += direction;
+
+            showCurrentStep();
+        }
+
+        function showCurrentStep() {
+            // Mostrar nuevo div
+            document.getElementById(flowSteps[currentStep]).classList.add('active');
+
+            // Actualizar Botones
+            document.getElementById('btnPrev').style.display = currentStep > 0 ? 'inline-block' : 'none';
+
+            if (currentStep === flowSteps.length - 1) {
+                document.getElementById('btnNext').style.display = 'none';
+                document.getElementById('btnSubmit').style.display = 'inline-block';
+            } else {
+                document.getElementById('btnNext').style.display = 'inline-block';
+                document.getElementById('btnSubmit').style.display = 'none';
+            }
+
+            // Actualizar Progress Bar
+            const barWidth = (currentStep / (flowSteps.length - 1)) * 100;
+            document.getElementById('progressBarFill').style.width = barWidth + '%';
+
+            // Actualizar Circulitos
+            for (let i = 0; i < flowSteps.length; i++) {
+                const circle = document.getElementById('indicator_' + i);
+                circle.classList.remove('active', 'completed');
+                if (i < currentStep) {
+                    circle.classList.add('completed');
+                } else if (i === currentStep) {
+                    circle.classList.add('active');
+                }
+            }
+        }
+
+        function submitForm() {
+            const btn = document.getElementById('btnSubmit');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Encriptando y Enviando...';
+            btn.style.opacity = '0.7';
+
+            // Recolectar datos para la Fase 7 y Fase 8 (Generador Interno Deep Data)
+            const formData = {
+                plan: new URLSearchParams(window.location.search).get('plan') || 'bot',
+                nombre: document.getElementById('name').value,
+                empresa: document.getElementById('company').value,
+                email: document.getElementById('email').value,
+                telefono: document.getElementById('phone').value,
+
+                // Bot / Fullstack - Deep Knowledge
+                bot_brain_dump: document.getElementById('bot_brain_dump')?.value || 'N/A',
+                bot_volumen: document.querySelector('input[name="bot_volume"]:checked')?.value || 'N/A',
+
+                // Agendamiento Bot
+                bot_calendario: document.getElementById('bot_calendar').value || 'N/A',
+                bot_cancelacion: document.getElementById('bot_cancel').value || 'N/A',
+                bot_datos_cita: document.getElementById('bot_datos').value || 'N/A',
+
+                // Cerebro / Vapi
+                bot_faq: document.getElementById('bot_faq').value || 'N/A',
+                bot_tono: document.querySelector('input[name="bot_tone"]:checked')?.value || 'N/A',
+                bot_escalado: document.getElementById('bot_escalation').value || 'N/A',
+                bot_vapi_transfer: document.getElementById('bot_vapi_transfer')?.value || 'N/A',
+
+                // Web / Fullstack
+                web_actual: document.getElementById('web_current')?.value || 'N/A',
+                web_objetivo: document.querySelector('input[name="web_goal"]:checked')?.value || 'N/A',
+                web_integraciones: document.getElementById('web_integrations')?.value || 'N/A',
+
+                // Agendamiento & Vision (General)
+                vision_libre: document.getElementById('client_vision')?.value || 'N/A',
+                fecha_1: document.getElementById('date_1').value,
+                fecha_2: document.getElementById('date_2').value,
+                fecha_3: document.getElementById('date_3').value
+            };
+
+            const newLeadEntry = {
+                id: 'LID-' + Date.now(),
+                timestamp: new Date().toLocaleString('es-AR'),
+                status: 'unread',
+                data: formData
+            };
+
+            // URL de la Nube (Google Firebase Realtime Database)
+            const FIREBASE_URL = "https://coffee-group-67b19-default-rtdb.firebaseio.com";
+
+            // Operación 100% CLOUD INGESTA DE LEADS hacia Firebase REST API
+            // Al concatenar el ID con .json, Firebase usa nuestro propio 'LID-xxxx' como identificador primario.
+            fetch(`${FIREBASE_URL}/leads/${newLeadEntry.id}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(newLeadEntry)
+            })
+                .then(response => {
+                    if (response.ok) {
+                        alert("Su solicitud técnica ha sido recibida en el centro de datos seguro de Coffee Group. Nuestro Director evaluará el caso y le confirmará la llamada ejecutiva.");
+                        window.location.href = "index.html";
+                    } else {
+                        throw new Error('Error en el envío');
+                    }
+                })
+                .catch(error => {
+                    console.error("Fallo de red al enviar el Lead:", error);
+                    alert("Hubo un problema de conexión al enviar el formulario. Por favor, reintente en unos momentos.");
+                    btn.innerHTML = '<i class="fa-solid fa-lock" style="margin-right: 8px;"></i> Procesar Aplicación';
+                });
+        }
+    </script>
+</body>
+
+</html>

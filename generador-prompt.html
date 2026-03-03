@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Group | Command Center - Prompt Generator</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .command-center-body {
+            background-color: #050505;
+            background-image: radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.05) 0%, transparent 50%);
+            min-height: 100vh;
+            color: var(--color-white);
+            font-family: var(--font-body);
+        }
+
+        .cc-header {
+            padding: 20px 40px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cc-container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 280px 1fr 1fr;
+            gap: 20px;
+        }
+
+        .cc-panel {
+            background: rgba(15, 15, 15, 0.9);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 12px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .cc-panel h2 {
+            font-size: 1.2rem;
+            color: var(--color-primary);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .json-input {
+            width: 100%;
+            height: 300px;
+            background: #000;
+            color: #0f0;
+            font-family: monospace;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            resize: vertical;
+        }
+
+        .prompt-output {
+            width: 100%;
+            height: 500px;
+            background: #111;
+            color: var(--color-light);
+            font-family: monospace;
+            padding: 15px;
+            border: 1px solid var(--color-primary);
+            border-radius: 8px;
+            resize: vertical;
+            white-space: pre-wrap;
+        }
+
+        .btn-synth {
+            background: var(--color-primary);
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-synth:hover {
+            background: var(--color-accent);
+            transform: translateY(-2px);
+        }
+
+        .btn-copy {
+            background: transparent;
+            color: var(--color-primary);
+            border: 1px solid var(--color-primary);
+            padding: 12px 24px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-copy:hover {
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        .status-msg {
+            color: #0f0;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        /* Inbox Sidebar Styles */
+        .inbox-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+            height: 600px;
+            padding-right: 5px;
+        }
+
+        .inbox-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .inbox-list::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.3);
+            border-radius: 4px;
+        }
+
+        .lead-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .lead-card:hover {
+            background: rgba(212, 175, 55, 0.05);
+            border-color: rgba(212, 175, 55, 0.3);
+        }
+
+        .lead-card.active {
+            border-left: 3px solid var(--color-primary);
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        .lead-name {
+            font-weight: bold;
+            font-size: 0.95rem;
+            color: var(--color-light);
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .lead-meta {
+            font-size: 0.8rem;
+            color: var(--color-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .lead-contact {
+            font-size: 0.8rem;
+            color: #ccc;
+            margin-bottom: 5px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .lead-date {
+            font-size: 0.75rem;
+            color: var(--color-primary);
+            background: rgba(212, 175, 55, 0.05);
+            padding: 4px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .lead-plan {
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .status-selector {
+            margin-top: 8px;
+            width: 100%;
+            background: #000;
+            color: var(--color-light);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 4px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .status-selector option[value="unread"] {
+            color: #fff;
+        }
+
+        .status-selector option[value="waiting"] {
+            color: #f1c40f;
+        }
+
+        .status-selector option[value="prompt"] {
+            color: #3498db;
+        }
+
+        .status-selector option[value="bot_created"] {
+            color: #9b59b6;
+        }
+
+        .status-selector option[value="bot_delivered"] {
+            color: #2ecc71;
+        }
+    </style>
+</head>
+
+<body class="command-center-body">
+
+    <header class="cc-header">
+        <div class="logo">
+            <i class="fa-solid fa-user-secret" style="color: var(--color-primary);"></i> Coffee<span
+                style="color: var(--color-primary);">Group</span> Command Center
+        </div>
+        <div style="font-size: 0.85rem; color: var(--color-gray);"><i class="fa-solid fa-lock"
+                style="margin-right: 5px;"></i> Acceso Restringido - Nivel 4</div>
+    </header>
+
+    <div class="cc-container">
+
+        <!-- Panel 0: Inbox de Leads -->
+        <div class="cc-panel">
+            <h2 style="font-size: 1rem;"><i class="fa-solid fa-inbox"></i> Lead Inbox</h2>
+            <div class="inbox-list" id="inboxList">
+                <p style="color: var(--color-gray); font-size: 0.85rem; text-align: center; margin-top: 20px;">Cargando
+                    base local...</p>
+            </div>
+            <button onclick="localStorage.removeItem('coffee_group_leads'); loadInbox();"
+                style="background:transparent; border:1px solid #ff4444; color:#ff4444; padding:5px; border-radius:4px; font-size:0.75rem; cursor:pointer; margin-top:auto;">Limpiar
+                Inbox (Debug)</button>
+        </div>
+
+        <!-- Panel 1 de Entrada -->
+        <div class="cc-panel">
+            <h2><i class="fa-solid fa-file-code"></i> 1. Ingesta de Lead Data (JSON)</h2>
+            <p style="font-size: 0.9rem; color: var(--color-gray);">Pegue aquí el contenido del archivo `lead_data.json`
+                exportado por el frontend de cualificación.</p>
+            <textarea id="jsonInput" class="json-input" placeholder='{
+  "plan": "fullstack",
+  "empresa": "Ejemplo S.A",
+  ...
+}'></textarea>
+            <button class="btn-synth" onclick="synthesizePrompt()">
+                <i class="fa-solid fa-microchip"></i> Sintetizar Prompt Maestro
+            </button>
+            <span id="errorMsg" style="color: #ff4444; font-size: 0.9rem; display: none;">Error: JSON Inválido.</span>
+        </div>
+
+        <!-- Panel de Salida -->
+        <div class="cc-panel">
+            <h2><i class="fa-solid fa-terminal"></i> 2. Prompt Maestro Generado (Antigravity)</h2>
+            <p style="font-size: 0.9rem; color: var(--color-gray);">Copie este texto y péguelo como el primer mensaje en
+                un nuevo Workspace de Antigravity instanciado con `GEMINI.md`.</p>
+            <textarea id="promptOutput" class="prompt-output" readonly
+                placeholder="El prompt maestro aparecerá aquí..."></textarea>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 15px;">
+                <button class="btn-copy" onclick="copyToClipboard()">
+                    <i class="fa-regular fa-copy"></i> Copiar al Portapapeles
+                </button>
+                <span id="successMsg" class="status-msg"><i class="fa-solid fa-check"></i> ¡Copiado!</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Generador Lógico -->
+    <script>
+        let localLeads = [];
+
+        // ON LOAD: Cargar Leads de LocalStorage
+        document.addEventListener('DOMContentLoaded', () => {
+            seedTestLead();
+            loadInbox();
+        });
+
+        function seedTestLead() {
+            let leads = [];
+            try {
+                const stored = localStorage.getItem('coffee_group_leads');
+                if (stored) leads = JSON.parse(stored);
+            } catch (e) { }
+
+            // Verificamos si Daniel ya está para no duplicarlo cada vez que se abre
+            const exists = leads.some(l => l.data && l.data.nombre === "Daniel Alberto Barroso");
+
+            if (!exists) {
+                const dummyLead = {
+                    id: 'LID-TEST-' + Date.now(),
+                    timestamp: new Date().toLocaleString('es-AR'),
+                    status: 'unread',
+                    data: {
+                        plan: "fullstack",
+                        nombre: "Daniel Alberto Barroso",
+                        empresa: "Barroso Instalaciones & Gas",
+                        email: "contacto@barrosogas.com.ar",
+                        telefono: "+54 9 11 4455-6677",
+                        bot_brain_dump: "Somos una empresa familiar de plomería y gasistas matriculados. Llevamos 15 años en la zona sur. Necesito que el bot sea muy directo. Hacemos destapes con máquina, detección de fugas de gas, instalaciones de termotanques y calderas. Lo más importante: si alguien escribe de madrugada (de 22hs a 06hs) es porque tiene una urgencia (caño roto, olor a gas). El bot tiene que cobrar un recargo del 50% por visita nocturna y agendarlo inmediatamente pasando mi número celular de emergencias. El costo de visita estándar de día es de $15.000, que se descuentan si aprueban el presupuesto del arreglo.",
+                        bot_volumen: "100-500",
+                        bot_calendario: "Google Calendar",
+                        bot_cancelacion: "Solo avisan por WhatsApp si cancelan. Reprogramamos según disponibilidad.",
+                        bot_datos_cita: "Nombre, Dirección exacta, piso/depto, y si es casa o edificio. Y qué le pasa resumido.",
+                        bot_faq: "- ¿Atienden urgencias? Sí, 24hs. Recargo nocturno.\n- ¿Hacen presupuesto sin cargo? No, la visita técnica sale $15.000.\n- ¿Son matriculados? Sí, matrícula de Metrogas al día.",
+                        bot_tono: "profesional",
+                        bot_escalado: "Fugas de gas mayores (olor muy fuerte), consorcios o administradores de edificios que quieren presupuesto grande.",
+                        bot_vapi_transfer: "Derivar al +54 9 11 4455-6677. Mensaje: 'Aguarde en línea, lo comunico con el móvil de urgencias.'",
+                        web_actual: "No tenemos, usamos solo Instagram.",
+                        web_objetivo: "lead_gen",
+                        web_integraciones: "Ninguna",
+                        vision_libre: "Queremos ganar presencia porque hay mucha competencia desleal. La web tiene que inspirar muchísima confianza, que vean la matrícula. Y el bot tiene que sonar como un asistente, no como un robot tonto.",
+                        fecha_1: "2024-05-20T10:00",
+                        fecha_2: "2024-05-21T15:30",
+                        fecha_3: "2024-05-22T09:00"
+                    }
+                };
+                leads.push(dummyLead);
+                localStorage.setItem('coffee_group_leads', JSON.stringify(leads));
+            }
+        }
+
+        // IMPORTANTE PARA EL USUARIO: Pega aquí la misma URL de Firebase que usaste en evaluacion.html
+        // (Ej: https://[PROYECTO].firebaseio.com) Asegúrate que no termine en barra diagonal (/).
+        const FIREBASE_URL = "https://coffee-group-67b19-default-rtdb.firebaseio.com";
+
+        async function loadInbox() {
+            const listContainer = document.getElementById('inboxList');
+            listContainer.innerHTML = '<p style="color: var(--color-gray); font-size: 0.85rem; text-align: center; margin-top: 20px;"><i class="fa-solid fa-spinner fa-spin"></i> Sincronizando con la Nube...</p>';
+
+            try {
+                // 1. Intentar leer de la NUBE (Firebase REST API)
+                if (FIREBASE_URL !== "URL_AQUI") {
+                    const response = await fetch(`${FIREBASE_URL}/leads.json`);
+                    if (!response.ok) throw new Error('Error conectando a la BD Central');
+                    const cloudData = await response.json();
+
+                    // Firebase devuelve un Objeto, lo parseamos a un Array JavaScript nativo
+                    localLeads = Object.values(cloudData || {});
+                } else {
+                    // 2. Fallback a LocalStorage (Modo Demo/Desarrollo)
+                    const dataStr = localStorage.getItem('coffee_group_leads');
+                    if (dataStr) {
+                        localLeads = JSON.parse(dataStr);
+                    }
+                }
+
+                // Renderizar UI
+                listContainer.innerHTML = '';
+                const reversedLeads = [...localLeads].reverse();
+
+                if (reversedLeads.length === 0) {
+                    listContainer.innerHTML = '<p style="color: var(--color-gray); font-size: 0.85rem; text-align: center; margin-top: 20px;">Bandeja vacía.</p>';
+                    return;
+                }
+
+                reversedLeads.forEach(lead => {
+                    const card = document.createElement('div');
+                    card.className = 'lead-card';
+                    card.onclick = (e) => {
+                        if (e.target.tagName === 'SELECT') return; // Evitar disparar si clickea el select
+                        document.querySelectorAll('.lead-card').forEach(c => c.classList.remove('active'));
+                        card.classList.add('active');
+                        document.getElementById('jsonInput').value = JSON.stringify(lead.data, null, 2);
+                        synthesizePrompt();
+                    };
+
+                    card.innerHTML = `
+                        <div class="lead-name"><i class="fa-regular fa-building" style="margin-right: 5px;"></i> ${lead.data.empresa}</div>
+                        <div class="lead-meta">
+                            <span>${lead.timestamp.split(',')[0]}</span>
+                            <span class="lead-plan">${lead.data.plan}</span>
+                        </div>
+                        <div class="lead-contact">
+                            <span><i class="fa-solid fa-user" style="width:15px; text-align:center;"></i> ${lead.data.nombre}</span>
+                            <span><i class="fa-solid fa-phone" style="width:15px; text-align:center;"></i> ${lead.data.telefono}</span>
+                        </div>
+                        <div class="lead-date">
+                            <i class="fa-regular fa-calendar-check"></i> ${lead.data.fecha_1 ? lead.data.fecha_1.replace('T', ' ') : 'Sin fecha'}
+                        </div>
+                        <select class="status-selector" onchange="updateLeadStatus('${lead.id}', this.value)">
+                            <option value="unread" ${lead.status === 'unread' ? 'selected' : ''}>🔴 No Leído</option>
+                            <option value="waiting" ${lead.status === 'waiting' ? 'selected' : ''}>🟡 En Espera de Info.</option>
+                            <option value="prompt" ${lead.status === 'prompt' ? 'selected' : ''}>🔵 Prompt Generado</option>
+                            <option value="bot_created" ${lead.status === 'bot_created' ? 'selected' : ''}>🟣 Bot Construido</option>
+                            <option value="bot_delivered" ${lead.status === 'bot_delivered' ? 'selected' : ''}>🟢 Entregado / Cerrado</option>
+                        </select>
+                    `;
+                    listContainer.appendChild(card);
+                });
+
+            } catch (e) {
+                console.error("Error cargando inbox:", e);
+                listContainer.innerHTML = '<p style="color: #ff4444; font-size: 0.85rem; text-align: center;">Error de Conexión a la BD. Revise URL.</p>';
+            }
+        }
+
+        async function updateLeadStatus(id, newStatus) {
+            // Actualizar arreglo local en memoria
+            const index = localLeads.findIndex(l => l.id === id);
+            if (index > -1) {
+                localLeads[index].status = newStatus;
+
+                // Si estamos en modo Local (Fallback), guardamos en LocalStorage
+                if (FIREBASE_URL === "URL_AQUI") {
+                    localStorage.setItem('coffee_group_leads', JSON.stringify(localLeads));
+                } else {
+                    // Si estamos en Nube, hacemos el PATCH a la BD Central de Firebase
+                    try {
+                        await fetch(`${FIREBASE_URL}/leads/${id}.json`, {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ status: newStatus })
+                        });
+                    } catch (e) {
+                        console.error("Fallo al sincronizar estado con la nube", e);
+                        alert("No se pudo guardar el estado en la nube. Verifique su conexión.");
+                    }
+                }
+            }
+        }
+
+        function synthesizePrompt() {
+            const jsonText = document.getElementById('jsonInput').value;
+            const errorMsg = document.getElementById('errorMsg');
+
+            try {
+                const data = JSON.parse(jsonText);
+                errorMsg.style.display = 'none';
+
+                // Lógica Llenado Prompt Maestro
+                const promptTemplate = `Eres Antigravity, mi asistente de ingeniería de software. Vamos a construir juntos un Asistente de IA profesional para un cliente real. Este bot se usará en producción, así que la precisión es lo primero.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⚠️ ATENCIÓN: PLAN CONTRATADO -> [ ${data.plan.toUpperCase()} ]
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Adapta tu entrega técnica a este plan:
+- Si es BOT o FULLSTACK: Configura Inteligencia Artificial, Vapi (Voz) y Calendar.
+- Si es WEB o FULLSTACK: Configura frontend, UI, formularios y despliegue web.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+REGLAS ABSOLUTAS (nunca las ignores)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. NUNCA inventes información del negocio. Cíñete a los servicios y precios provistos.
+2. NUNCA agendes, canceles ni modifiques citas sin consultar primero la disponibilidad real del calendario (Function Calling estricto).
+3. Antes de escribir una sola línea de código, confírmame que entendiste el modelo de negocio del cliente y señala cualquier dato faltante o ambiguo.
+4. Siempre que el asistente no pueda responder con certeza, debe derivar al humano de contacto definido. Nunca debe inventar una respuesta.
+5. Toda la arquitectura debe seguir la estructura de 3 capas definida en GEMINI.md de este workspace.
+6. INSTRUCCIÓN DE PARSEO ESTRUCTURAL (Zero-Cost Prompting): El texto proporcionado dentro de la etiqueta <RAW_BUSINESS_KNOWLEDGE> está en lenguaje natural puro introducido por el humano. Antes de iniciar la construcción, tu tarea abstracta es leer ese texto en bruto, estructurarlo lógicamente en tu contexto retenido, limpiar ambigüedades y extraer de allí el menú formal de servicios, precios y políticas duras operativas.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[DATOS DEL CLIENTE] — Completar antes de enviar
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+### 1. IDENTIDAD DEL NEGOCIO
+- Nombre oficial: ${data.empresa || 'N/A'}
+- Responsable: ${data.nombre || 'N/A'}
+- Objetivo Web Principal: ${data.web_objetivo || 'N/A'}
+
+### 2. OPERACIÓN E INFRAESTRUCTURA
+- Infraestructura Web Actual/Deseada: ${data.web_actual || 'N/A'}
+- Volumen de Consultas IA (Rango): ${data.bot_volumen || 'N/A'}
+- Integraciones Adicionales (CRM/Pagos): ${data.web_integraciones || 'N/A'}
+- Teléfono: ${data.telefono || 'N/A'}
+- Email de contacto: ${data.email || 'N/A'}
+
+### 3. CONOCIMIENTO PROFUNDO (Brain Dump del Cliente crudo)
+<RAW_BUSINESS_KNOWLEDGE>
+${data.bot_brain_dump || 'N/A'}
+</RAW_BUSINESS_KNOWLEDGE>
+
+### 4. GESTIÓN DE CITAS (Si Aplica)
+- Sistema Operativo: ${data.bot_calendario || 'N/A'}
+- Detalles de Cancelación/Reprogramación: ${data.bot_cancelacion || 'N/A'}
+- Datos requeridos para confirmar cita: ${data.bot_datos_cita || 'N/A'}
+
+### 5. PREGUNTAS FRECUENTES (FAQ Base)
+${data.bot_faq !== 'N/A' ? data.bot_faq : '- El plan web no incluyó preguntas frecuentes iniciales. Consultar con Gerencia.'}
+Si el bot no sabe responder, debe: Escalar la conversación.
+
+### 6. PERSONALIDAD DEL ASISTENTE Y TELEFONÍA
+- Tono de voz requerido: ${data.bot_tono || 'Profesional Estándar'}
+- Criterios de escalado humano: ${data.bot_escalado || 'N/A'}
+- Instrucciones de Transferencia Vapi (Llamadas): ${data.bot_vapi_transfer || 'N/A'}
+
+### 7. VISIÓN LIBRE DEL CLIENTE / REQUERIMIENTOS EXTRA
+${data.vision_libre || 'N/A'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STACK TÉCNICO (no cambiar sin mi aprobación)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- Lenguaje backend: Node.js (TypeScript)
+- IA / Modelo: OpenAI GPT-4o con Function Calling
+- Voz: Vapi.ai (STT + TTS + LLM unificados)
+- Calendario: Google Calendar API v3
+- Hosting: Railway o Vercel (según el proyecto)
+- Widget web: HTML/CSS/JS vanilla (sin frameworks pesados)
+- Base de datos: Ninguna por ahora (el calendario es la fuente de verdad)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ARQUITECTURA (3 capas, según GEMINI.md)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- Capa 1 — DATOS: Conexión a Google Calendar API y almacenamiento del FAQ.
+- Capa 2 — LÓGICA: El "cerebro" de la IA. Maneja la conversación, el Function Calling y las reglas del negocio.
+- Capa 3 — INTERFAZ: El widget web flotante y la integración con Vapi.ai para voz.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ORDEN DE CONSTRUCCIÓN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Estructurar carpetas del proyecto según GEMINI.md.
+2. Configurar Capa 1 (conexión a Google Calendar y FAQ en archivo JSON).
+3. Construir Capa 2 (lógica de la IA con Function Calling para citas).
+4. Construir widget web (Capa 3 — chat de texto).
+5. Integrar Vapi.ai (Capa 3 — voz).
+6. Pruebas y ajuste de personalidad.
+7. Generar el script de instalación de 1 línea para el sitio del cliente.
+8. Deploy a Railway/Vercel.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⚠️ INSTRUCCIÓN DE INICIO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+NO empieces a programar todavía.
+
+Primero:
+a) Confirma que entendiste el negocio del cliente y el plan específico que requiere (${data.plan.toUpperCase()}) en 3-4 oraciones.
+b) Lista cualquier dato que falta o que es ambiguo dado el JSON del lead.
+c) Espera mi confirmación para arrancar con el Paso 1 del orden de construcción.
+`;
+
+                document.getElementById('promptOutput').value = promptTemplate;
+
+            } catch (error) {
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        function copyToClipboard() {
+            const copyText = document.getElementById("promptOutput");
+            if (!copyText.value) return;
+
+            copyText.select();
+            copyText.setSelectionRange(0, 99999); // Para móviles
+
+            navigator.clipboard.writeText(copyText.value).then(() => {
+                const msg = document.getElementById('successMsg');
+                msg.style.display = 'inline-block';
+                setTimeout(() => { msg.style.display = 'none'; }, 2000);
+            });
+        }
+    </script>
+</body>
+
+</html>
