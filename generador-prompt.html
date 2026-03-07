@@ -8,6 +8,92 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        /* ----- LOGIN SCREEN STYLES ----- */
+        #loginOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(135deg, rgba(5, 5, 5, 0.95) 0%, rgba(15, 15, 15, 0.95) 100%);
+            backdrop-filter: blur(20px);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease-out;
+            font-family: 'Inter', sans-serif;
+            color: white;
+        }
+
+        .login-box {
+            background: rgba(15, 15, 15, 0.9);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(212, 175, 55, 0.1);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            text-align: center;
+            width: 400px;
+            max-width: 90%;
+        }
+
+        .login-box h2 {
+            font-family: 'Playfair Display', serif;
+            color: var(--color-primary);
+            margin-bottom: 5px;
+        }
+
+        .login-box p {
+            font-size: 0.9rem;
+            color: var(--color-gray);
+            margin-bottom: 30px;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            color: white;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .login-input:focus {
+            border-color: var(--color-primary);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--color-primary);
+            color: #000;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+        }
+
+        #loginError {
+            color: #ff4444;
+            font-size: 0.85rem;
+            margin-top: 15px;
+            display: none;
+        }
+
         .command-center-body {
             background-color: #050505;
             background-image: radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.05) 0%, transparent 50%);
@@ -245,7 +331,24 @@
     </style>
 </head>
 
-<body class="command-center-body">
+<body class="command-center-body"
+    onload="if(typeof loadInbox === 'function' && !idToken) { /* Wait for Auth instead */ }">
+
+    <!-- SECURITY: LOGIN OVERLAY -->
+    <div id="loginOverlay">
+        <div class="login-box">
+            <i class="fa-solid fa-shield-halved"
+                style="font-size: 3rem; color: var(--color-primary); margin-bottom: 15px;"></i>
+            <h2>Acceso Restringido</h2>
+            <p>Command Center | Bóveda de Leads</p>
+            <input type="email" id="authEmail" class="login-input" placeholder="Correo de Administrador">
+            <input type="password" id="authPwd" class="login-input" placeholder="Contraseña Maestra"
+                onkeypress="if(event.key === 'Enter') loginAdmin()">
+            <button class="login-btn" id="loginSubmitBtn" onclick="loginAdmin()"><i class="fa-solid fa-lock"
+                    style="margin-right: 8px;"></i> Ingresar</button>
+            <div id="loginError">Credenciales inválidas o acceso denegado.</div>
+        </div>
+    </div>
 
     <header class="cc-header">
         <div class="logo">
@@ -358,19 +461,70 @@
             }
         }
 
-        // IMPORTANTE PARA EL USUARIO: Pega aquí la misma URL de Firebase que usaste en evaluacion.html
-        // (Ej: https://[PROYECTO].firebaseio.com) Asegúrate que no termine en barra diagonal (/).
+        // IMPORTANTE PARA EL USUARIO: Pegar aquí las credenciales
         const FIREBASE_URL = "https://coffee-group-67b19-default-rtdb.firebaseio.com";
+        const FIREBASE_API_KEY = "AIzaSyBgC-aumNM_w1LzUdedvYjq9jEPer8x_zg"; // Inyectada por Antigravity
+
+        let idToken = null; // Token JWT temporal de sesión
+
+        async function loginAdmin() {
+            const email = document.getElementById('authEmail').value;
+            const pwd = document.getElementById('authPwd').value;
+            const btn = document.getElementById('loginSubmitBtn');
+            const errorDiv = document.getElementById('loginError');
+
+            if (!email || !pwd) return;
+
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verificando...';
+            errorDiv.style.display = 'none';
+
+            try {
+                // Firebase Identity Toolkit API (Login native REST)
+                const authUrl = `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_API_KEY}`;
+                const response = await fetch(authUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: email,
+                        password: pwd,
+                        returnSecureToken: true
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error.message);
+                }
+
+                // Autenticación Exitosa
+                idToken = data.idToken;
+
+                // Ocultar pantalla de login
+                const overlay = document.getElementById('loginOverlay');
+                overlay.style.opacity = '0';
+                setTimeout(() => { overlay.style.display = 'none'; }, 500);
+
+                // Cargar Leads ahora que tenemos Token
+                loadInbox();
+
+            } catch (error) {
+                console.error("Login Failed:", error);
+                errorDiv.style.display = 'block';
+                btn.innerHTML = '<i class="fa-solid fa-lock" style="margin-right: 8px;"></i> Ingresar';
+            }
+        }
 
         async function loadInbox() {
             const listContainer = document.getElementById('inboxList');
             listContainer.innerHTML = '<p style="color: var(--color-gray); font-size: 0.85rem; text-align: center; margin-top: 20px;"><i class="fa-solid fa-spinner fa-spin"></i> Sincronizando con la Nube...</p>';
 
             try {
-                // 1. Intentar leer de la NUBE (Firebase REST API)
-                if (FIREBASE_URL !== "URL_AQUI") {
-                    const response = await fetch(`${FIREBASE_URL}/leads.json`);
-                    if (!response.ok) throw new Error('Error conectando a la BD Central');
+                // 1. Intentar leer de la NUBE con Token JWT (Firebase REST API)
+                if (FIREBASE_URL !== "URL_AQUI" && idToken) {
+                    // Se anexa ?auth=TOKEN a la petición para burlar el .read: "auth != null"
+                    const response = await fetch(`${FIREBASE_URL}/leads.json?auth=${idToken}`);
+                    if (!response.ok) throw new Error('Acceso a DB Denegado o Token Expirado');
                     const cloudData = await response.json();
 
                     // Firebase devuelve un Objeto, lo parseamos a un Array JavaScript nativo
@@ -445,11 +599,13 @@
                 } else {
                     // Si estamos en Nube, hacemos el PATCH a la BD Central de Firebase
                     try {
-                        await fetch(`${FIREBASE_URL}/leads/${id}.json`, {
-                            method: 'PATCH',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ status: newStatus })
-                        });
+                        if (idToken) {
+                            await fetch(`${FIREBASE_URL}/leads/${id}.json?auth=${idToken}`, {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ status: newStatus })
+                            });
+                        }
                     } catch (e) {
                         console.error("Fallo al sincronizar estado con la nube", e);
                         alert("No se pudo guardar el estado en la nube. Verifique su conexión.");
